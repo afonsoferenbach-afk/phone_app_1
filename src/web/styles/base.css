@@ -23,8 +23,10 @@
   --line: rgba(0, 0, 0, 0.1);
   --line-strong: rgba(0, 0, 0, 0.45);
   --text: #0a0a0a;
-  --text-2: rgba(0, 0, 0, 0.6);
-  --text-3: rgba(0, 0, 0, 0.55);
+  /* Solid colours, because see-through ones get darker where the lines of an icon cross. */
+  --text-2: #636363;
+  --text-3: #6e6e6e;
+  --on-bubble: rgba(0, 0, 0, 0.58);
   --accent: #1daa61;
   --accent-strong: #137a45;
   --accent-text: #ffffff;
@@ -58,8 +60,9 @@
   --line: rgba(255, 255, 255, 0.1);
   --line-strong: rgba(255, 255, 255, 0.45);
   --text: #fafafa;
-  --text-2: rgba(255, 255, 255, 0.64);
-  --text-3: rgba(255, 255, 255, 0.58);
+  --text-2: #adafaf;
+  --text-3: #9b9d9d;
+  --on-bubble: rgba(255, 255, 255, 0.62);
   --accent: #21c063;
   --accent-strong: #21c063;
   --accent-text: #0a0a0a;
@@ -124,6 +127,7 @@ body {
 body {
   color: var(--text);
   font: 15px/1.4 var(--font);
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
@@ -630,7 +634,6 @@ button.link:hover {
   color: #fff;
   box-shadow: var(--shadow-high);
   font-size: 14.5px;
-  pointer-events: auto;
   animation: pop 0.16s ease-out;
 }
 
@@ -641,6 +644,7 @@ button.link:hover {
 
 .toast button {
   flex: none;
+  pointer-events: auto;
   color: #6be39a;
   font-weight: 600;
 }
@@ -722,6 +726,25 @@ button.link:hover {
 
   .button {
     min-height: 46px;
+  }
+
+  .emoji-tabs button {
+    height: 40px;
+  }
+
+  /* Small links and buttons also react when a finger lands right next to them. */
+  :is(.link, .outside, .reaction, .swatches button, .thinking > button, .chips button, .ending-buttons button, .search-clear)::after {
+    position: absolute;
+    inset: -10px -6px;
+    content: '';
+  }
+
+  :is(.link, .outside, .thinking > button, .chips button, .ending-buttons button, .search-clear) {
+    position: relative;
+  }
+
+  :is(.swatches button, .chips button, .ending-buttons button, .search-clear)::after {
+    inset: -5px;
   }
 }
 

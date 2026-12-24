@@ -6,7 +6,7 @@ import { Avatar } from './components/ui.tsx';
 import { showUnread } from './lib/announce.ts';
 import { PHONE, useMedia, WIDE } from './lib/device.ts';
 import { useOverlays } from './lib/overlays.ts';
-import { getRoute, goBack, goHome, isReturning, navigate, type Route, useRoute } from './lib/router.ts';
+import { closeChat, getRoute, goBack, isReturning, navigate, type Route, switchTo, useRoute } from './lib/router.ts';
 import { useApp } from './lib/state.ts';
 import { ChatsPanel, isUnread } from './panels/Chats.tsx';
 import { ContactForm, NewContactPanel } from './panels/ContactForm.tsx';
@@ -75,7 +75,7 @@ export function Shell() {
 
   // The chat was deleted, maybe on another device, or the address is wrong.
   useEffect(() => {
-    if (route.chat && !chat) navigate({ chat: null, side: null }, { replace: true });
+    if (route.chat && !chat) closeChat();
     else if (route.panel && !panel) navigate({ panel: null }, { replace: true });
   });
   useUnreadCount();
@@ -221,7 +221,7 @@ function Tabs({ panel }: { panel: string | null }) {
   const unread = useUnread();
   const open = (place: Place): void => {
     if (place.panel === panel) document.querySelector('.layer:not([inert]) .panel-body')?.scrollTo({ top: 0, behavior: 'smooth' });
-    else if (place.panel === null) goBack({ panel: null });
+    else if (place.panel === null) switchTo({ panel: null });
     // From one tab to the next is not a step you would want to take back.
     else navigate({ panel: place.panel }, { replace: panel !== null });
   };
@@ -288,7 +288,7 @@ function useShortcuts(): void {
         const { chat, panel, side } = getRoute();
         if (side) goBack({ side: null });
         else if (panel) goBack({ panel: null });
-        else if (chat) goHome();
+        else if (chat) closeChat();
       } else if (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
         event.preventDefault();
         if (getRoute().panel) navigate({ panel: null });

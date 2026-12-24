@@ -31,7 +31,7 @@ import { QUICK_REACTIONS } from '../lib/emoji.ts';
 import { chatName } from '../lib/format.ts';
 import { send } from '../lib/live.ts';
 import { ask, closeMenu, type MenuItem, openDialog, openMenu, toast } from '../lib/overlays.ts';
-import { goBack, navigate, useRoute } from '../lib/router.ts';
+import { leaveChat, navigate, useRoute } from '../lib/router.ts';
 import { canSpeak, speak, stopSpeaking, useSpeaking } from '../lib/speech.ts';
 import { dropOutgoing, type Outgoing, putBot, useApp } from '../lib/state.ts';
 import type { MessageActions } from './Bubble.tsx';
@@ -97,7 +97,7 @@ export function ChatView({ chat }: { chat: Chat }) {
       fix: (message) => {
         const bot = useApp.getState().bots[message.botId ?? ''];
         const code = message.error?.code;
-        if (bot?.providerId && (code === 'auth' || code === 'billing')) navigate({ panel: `service-${bot.providerId}`, ...onPhoneLeaveChat() });
+        if (bot?.providerId && (code === 'auth' || code === 'billing')) navigate({ panel: `service-${bot.providerId}` });
         else if (bot) navigate({ side: `edit-${bot.id}` });
         else navigate({ side: 'info' });
       },
@@ -184,11 +184,6 @@ export function ChatView({ chat }: { chat: Chat }) {
   );
 }
 
-/** On a phone, the list on the left is hidden behind the chat. */
-function onPhoneLeaveChat(): { chat?: null; side?: null } {
-  return matchMedia('(max-width: 767px)').matches ? { chat: null, side: null } : {};
-}
-
 /** Tells the server, and with it your other devices, how far you have read. */
 function useMarkRead(chat: Chat, seq: number): void {
   useEffect(() => {
@@ -235,7 +230,7 @@ function messageMenu(
   items.push({ label: 'Reply', icon: Reply, onSelect: () => reply(message) });
   if (message.text) items.push({ label: 'Copy', icon: Copy, onSelect: () => void copy(message.text) });
   if (message.text && isTouch()) {
-    items.push({ label: 'Select text', icon: TextSelect, onSelect: () => openDialog(<SelectText text={message.text} />) });
+    items.push({ label: 'Select text', icon: TextSelect, onSelect: () => openDialog(<SelectText message={message} />) });
   }
   if (!live && editable(thread?.messages ?? [])?.id === message.id) {
     items.push({ label: 'Edit', icon: Pencil, onSelect: () => edit({ messageId: message.id, text: message.text }) });
@@ -309,7 +304,7 @@ function ChatHeader({ chat, members }: { chat: Chat; members: Bot[] }) {
 
   return (
     <header className="chat-head">
-      <IconButton icon={ArrowLeft} label="Back" className="chat-back" onClick={() => goBack({ chat: null, side: null })} />
+      <IconButton icon={ArrowLeft} label="Back" className="chat-back" onClick={leaveChat} />
       <button type="button" className="chat-title" onClick={() => navigate({ side: side === 'info' ? null : 'info' })}>
         <Avatar avatar={chat.kind === 'group' ? chat.avatar : (bot?.avatar ?? null)} size={40} />
         <span className="chat-names">
@@ -344,12 +339,16 @@ async function newTopic(chat: Chat, members: Bot[]): Promise<void> {
   });
 }
 
+/** Other local programs may pass messages on to a company, so the app doesn't promise that they stay here. */
+const RUN_MODELS_THEMSELVES = ['ollama', 'lmstudio', 'llamacpp', 'vllm'];
+
 /** The first thing in every chat: who this is, and where your messages go. */
 function Intro({ chat, members }: { chat: Chat; members: Bot[] }) {
   const providers = useApp((state) => state.providers);
   const services = [...new Set(members.map((bot) => providers[bot.providerId ?? '']))].filter((provider) => provider !== undefined);
-  const local = services.every((provider) => isLocalAddress(provider.baseUrl)) && !members.some((bot) => bot.modelInfo?.remote);
   const names = joinNames(services.map((provider) => provider.name));
+  const local = services.every((provider) => isLocalAddress(provider.baseUrl)) && !members.some((bot) => bot.modelInfo?.remote);
+  const stays = members.every((bot) => RUN_MODELS_THEMSELVES.includes(providers[bot.providerId ?? '']?.presetId ?? '') && bot.modelInfo);
   return (
     <div className="intro">
       <Avatar avatar={chat.kind === 'group' ? chat.avatar : (members[0]?.avatar ?? null)} size={84} />
@@ -359,9 +358,11 @@ function Intro({ chat, members }: { chat: Chat; members: Bot[] }) {
       )}
       {services.length > 0 ? (
         <p className="intro-note">
-          {local
+          {local && stays
             ? `The AI in this chat runs on your own computer or network, with ${names}. Your messages don’t leave it.`
-            : `To answer you, messages in this chat are sent to ${names}. This app keeps them on the computer it runs on.`}
+            : local
+              ? `To answer you, messages in this chat are sent to ${names} on your own computer or network.`
+              : `To answer you, messages in this chat are sent to ${names}. This app keeps them on the computer it runs on.`}
         </p>
       ) : (
         <button type="button" className="intro-note action" onClick={() => navigate({ side: members[0] ? `edit-${members[0].id}` : 'info' })}>

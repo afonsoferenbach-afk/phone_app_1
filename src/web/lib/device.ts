@@ -118,7 +118,8 @@ export async function copyText(text: string): Promise<boolean> {
   area.readOnly = true;
   area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
   const focused = document.activeElement as HTMLElement | null;
-  document.body.append(area);
+  // While a window is open, nothing outside of it can be selected.
+  (document.querySelector('dialog[open]') ?? document.body).append(area);
   area.select();
   area.setSelectionRange(0, text.length);
   let done = false;

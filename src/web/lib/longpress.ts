@@ -5,6 +5,17 @@ interface Point {
   y: number;
 }
 
+/** What was selected when a mouse button went down. A Mac selects the word under the pointer right after that. */
+let selected = '';
+window.addEventListener('mousedown', () => (selected = window.getSelection()?.toString() ?? ''), true);
+
+/** Whether the pointer is on text that the person has selected, and not the Mac. */
+export function isOnSelection({ clientX: x, clientY: y }: MouseEvent): boolean {
+  const selection = window.getSelection();
+  if (!selected || !selection?.rangeCount || selection.toString() !== selected) return false;
+  return [...selection.getRangeAt(0).getClientRects()].some((box) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom);
+}
+
 /**
  * Opens a menu with a right click, or by holding a finger down. iPhones never send a "context menu" event,
  * so the long press is measured here.
@@ -47,6 +58,8 @@ export function useLongPress(open: (at: Point) => void) {
       // Android sends this event itself, a moment before the timer would.
       if (start.current) swallow.current = true;
       cancel();
+      const selection = window.getSelection();
+      if (selection && selection.toString() !== selected) selection.removeAllRanges();
       latest.current({ x: event.clientX, y: event.clientY });
     },
     onClickCapture: (event: MouseEvent): void => {

@@ -1,7 +1,7 @@
 import type { Attachment, Bot, Chat, Message, Quote } from '../../shared/types.ts';
 import { ApiError, api, errorText } from './api.ts';
 import { randomId } from './device.ts';
-import { getRoute, goHome, navigate } from './router.ts';
+import { closeChat, getRoute, navigate } from './router.ts';
 import {
   dropOutgoing,
   type Outgoing,
@@ -216,7 +216,7 @@ export const retryMessage = (id: string): Promise<unknown> => attempt(() => api(
 export const stopChat = (chatId: string): Promise<unknown> => attempt(() => api('POST', `/chats/${chatId}/stop`));
 
 export async function deleteChat(chatId: string): Promise<void> {
-  if (await attempt(() => api('DELETE', `/chats/${chatId}`))) if (getRoute().chat === chatId) goHome();
+  if ((await attempt(() => api('DELETE', `/chats/${chatId}`))) && getRoute().chat === chatId) closeChat();
 }
 
 /** Opens the one-to-one chat with a contact, and creates it if it was deleted. */

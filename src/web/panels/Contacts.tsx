@@ -8,7 +8,7 @@ import { api } from '../lib/api.ts';
 import { PHONE, useMedia } from '../lib/device.ts';
 import { useLongPress } from '../lib/longpress.ts';
 import { ask, openMenu } from '../lib/overlays.ts';
-import { getRoute, goHome, navigate } from '../lib/router.ts';
+import { closeChat, getRoute, navigate } from '../lib/router.ts';
 import { useApp } from '../lib/state.ts';
 import { SearchField, ServiceModels } from './ModelList.tsx';
 
@@ -37,7 +37,7 @@ export function ContactsPanel() {
 
   return (
     <Panel title={phone ? 'Contacts' : 'New chat'} {...(phone ? {} : { back: { panel: null } })} actions={starting && <Spinner size={20} />}>
-      <SearchField value={query} onChange={setQuery} placeholder="Search contacts and models" autoFocus />
+      <SearchField value={query} onChange={setQuery} label="Search contacts and models" autoFocus />
       {!wanted && (
         <div className="section">
           <div className="section-body">
@@ -103,7 +103,7 @@ export async function deleteContact(bot: Bot): Promise<void> {
   if (!yes) return;
   const open = chats[getRoute().chat ?? ''];
   if (!(await attempt(() => api('DELETE', `/bots/${bot.id}`)))) return;
-  if (open?.kind === 'direct' && open.botIds[0] === bot.id) goHome();
+  if (open?.kind === 'direct' && open.botIds[0] === bot.id) closeChat();
   else if (getRoute().side?.endsWith(bot.id)) navigate({ side: null }, { replace: true });
 }
 

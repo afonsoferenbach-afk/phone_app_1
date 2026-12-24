@@ -44,7 +44,7 @@ export function Attachments({ files }: { files: Attachment[] }) {
   const pictures = files.filter((file) => file.kind === 'image');
   const others = files.filter((file) => file.kind !== 'image');
   return (
-    <div className="attachments">
+    <div className={others.length ? 'attachments' : 'attachments only-pictures'}>
       {pictures.length > 0 && (
         <div className={pictures.length === 1 ? 'pictures single' : 'pictures'}>
           {pictures.map((file) => (

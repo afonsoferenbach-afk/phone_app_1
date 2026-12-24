@@ -13,7 +13,7 @@ import { ask, toast } from '../lib/overlays.ts';
 import { goBack, navigate } from '../lib/router.ts';
 import { putProvider, useApp } from '../lib/state.ts';
 import { startWithModel } from './Contacts.tsx';
-import { ServiceBadge, ServiceModels } from './ModelList.tsx';
+import { SearchField, ServiceBadge, ServiceModels } from './ModelList.tsx';
 
 function StatusIcon({ status }: { status: Provider['status'] }) {
   if (status === 'ok') return <CircleCheck size={20} className="status-ok" aria-label="Works" />;
@@ -159,6 +159,20 @@ const looksWrong = (preset: Preset, key: string): string | null => {
   return null;
 };
 
+interface Problem {
+  text: string;
+  /** The service may just be switched off right now, so it can be saved without checking it. */
+  canForce: boolean;
+}
+
+function problemOf(error: unknown, name: string): Problem {
+  const refused = error instanceof ApiError && error.status === 422;
+  if (refused && error.code === 'auth') {
+    return { text: `${name} didn’t accept this key. Copy it again, all of it, and check that it’s still active.`, canForce: false };
+  }
+  return { text: errorText(error), canForce: refused };
+}
+
 /** The form for one kind of service. */
 export function ConnectPanel({ presetId }: { presetId: string }) {
   const preset = presetById(presetId);
@@ -166,7 +180,7 @@ export function ConnectPanel({ presetId }: { presetId: string }) {
   const [address, setAddress] = useState(preset?.baseUrl ?? '');
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<{ text: string; canForce: boolean } | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   if (!preset) return <AddServicePanel />;
   const ownAddress = preset.where !== 'cloud';
 
@@ -187,9 +201,7 @@ export function ConnectPanel({ presetId }: { presetId: string }) {
       toast(provider.status === 'ok' ? `${provider.name} is connected. ${plural(models, 'model')} found.` : `${provider.name} was saved.`);
       navigate({ panel: `service-${provider.id}` }, { replace: true });
     } catch (error) {
-      const code = error instanceof ApiError ? error.code : undefined;
-      const answered = error instanceof ApiError && error.status === 422;
-      setProblem({ text: errorText(error), canForce: answered && code !== 'auth' });
+      setProblem(problemOf(error, name.trim() || preset.name));
       setBusy(false);
     }
   };
@@ -304,9 +316,7 @@ export function ServicePanel({ id }: { id: string }) {
         </Button>
       </div>
       <h2 className="list-title">Tap a model to chat with it</h2>
-      <label className="search">
-        <input type="search" placeholder="Search models" aria-label="Search models" value={query} onChange={(event) => setQuery(event.target.value)} />
-      </label>
+      <SearchField value={query} onChange={setQuery} label="Search models" />
       <ServiceModels provider={provider} query={query} heading={false} first={10} onPick={(from, model, info) => void startWithModel(from, model, info)} />
       {provider.kind === 'ollama' && isLocalAddress(provider.baseUrl) && <Pulls provider={provider} />}
       <EditService key={provider.rev} provider={provider} preset={preset} />
@@ -322,7 +332,7 @@ function EditService({ provider, preset }: { provider: Provider; preset: Preset 
   const [address, setAddress] = useState(provider.baseUrl);
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<{ text: string; canForce: boolean } | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const showAddress = preset?.where !== 'cloud' || provider.baseUrl !== preset.baseUrl;
   const changed = name.trim() !== provider.name || address.trim() !== provider.baseUrl || key.trim() !== '';
 
@@ -341,7 +351,7 @@ function EditService({ provider, preset }: { provider: Provider; preset: Preset 
       toast('Saved');
       void loadModels(provider.id);
     } catch (error) {
-      setProblem({ text: errorText(error), canForce: error instanceof ApiError && error.status === 422 && error.code !== 'auth' });
+      setProblem(problemOf(error, provider.name));
       setBusy(false);
     }
   };

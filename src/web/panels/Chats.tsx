@@ -7,9 +7,9 @@ import { chatMenu } from '../components/chat-menu.ts';
 import { Avatar, Button, Empty, IconButton, Panel, Row, Spinner } from '../components/ui.tsx';
 import { jumpTo, openChatWith } from '../lib/actions.ts';
 import { api, errorText } from '../lib/api.ts';
-import { isIos, isStandalone, PHONE, useMedia } from '../lib/device.ts';
+import { isIos, isStandalone, isTouch, PHONE, useMedia } from '../lib/device.ts';
 import { KIND_ICONS } from '../chat/Attachments.tsx';
-import { chatName, formatWhen, previewText } from '../lib/format.ts';
+import { chatName, FILE_WORDS, formatWhen, previewText } from '../lib/format.ts';
 import { useLongPress } from '../lib/longpress.ts';
 import { openMenu } from '../lib/overlays.ts';
 import { readJson, writeJson } from '../lib/preferences.ts';
@@ -83,7 +83,7 @@ export function ChatsPanel({ archived = false }: { archived?: boolean }) {
 
   return (
     <Panel title={phone ? 'Chats' : APP_NAME} className="chats-panel" actions={more}>
-      <SearchField value={query} onChange={setQuery} placeholder="Search chats and messages" />
+      <SearchField value={query} onChange={setQuery} label="Search chats and messages" />
       {searching ? (
         <SearchResults query={query.trim()} chats={chats} bots={bots} />
       ) : (
@@ -162,8 +162,10 @@ const ChatRow = memo(function ChatRow({ chat, bots, current }: { chat: Chat; bot
         {draft.slice(0, 200)}
       </>
     );
-  } else if (waiting) line = <>{waiting.error ? 'Not sent: ' : 'Sending: '}{waiting.text.slice(0, 200) || 'File'}</>;
-  else if (last) {
+  } else if (waiting) {
+    const file = waiting.attachments[0];
+    line = `${waiting.error ? 'Not sent' : 'Sending'}: ${waiting.text.slice(0, 200) || (file ? FILE_WORDS[file.kind] : '')}`;
+  } else if (last) {
     const who = last.role === 'user' ? 'You: ' : chat.kind === 'group' && last.role === 'bot' ? `${last.authorName}: ` : '';
     line = (
       <>
@@ -172,6 +174,9 @@ const ChatRow = memo(function ChatRow({ chat, bots, current }: { chat: Chat; bot
         {last.status === 'error' && !last.text ? <span className="problem-text">{previewText(last)}</span> : previewText(last)}
       </>
     );
+  } else {
+    const members = chat.botIds.map((id) => bots[id]).filter((bot) => bot !== undefined);
+    line = chat.kind === 'group' ? chat.description || members.map((bot) => bot.name).join(', ') : members[0]?.about || members[0]?.modelInfo?.name || members[0]?.model;
   }
 
   return (
@@ -179,7 +184,10 @@ const ChatRow = memo(function ChatRow({ chat, bots, current }: { chat: Chat; bot
       type="button"
       className={`chat-row${current ? ' current' : ''}${unread ? ' unread' : ''}`}
       aria-current={current ? 'page' : undefined}
-      onClick={() => navigate({ chat: chat.id, side: null })}
+      onClick={() => {
+        if (current && !isTouch()) document.querySelector<HTMLElement>('.composer textarea')?.focus();
+        navigate({ chat: chat.id, side: null });
+      }}
       {...press}
     >
       <Avatar avatar={chat.kind === 'group' ? chat.avatar : (bots[chat.botIds[0] ?? '']?.avatar ?? null)} size={49} />

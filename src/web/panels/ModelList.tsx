@@ -1,5 +1,5 @@
-import { CloudOff, Cpu, Eye, Lightbulb, RefreshCw, Search } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { CircleX, CloudOff, Cpu, Eye, Lightbulb, RefreshCw, Search } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { foldText, formatBytes } from '../../shared/text.ts';
 import { isLocalAddress } from '../../shared/address.ts';
 import { presetById } from '../../shared/presets.ts';
@@ -126,7 +126,7 @@ export function ModelPicker({ current, onPick, onBack }: { current: { providerId
   const typed = query.trim();
   return (
     <Panel title="Choose a model" onBack={onBack}>
-      <SearchField value={query} onChange={setQuery} placeholder="Search models" />
+      <SearchField value={query} onChange={setQuery} label="Search models" />
       {list.map((provider) => (
         <ServiceModels
           key={provider.id}
@@ -165,23 +165,24 @@ export function ModelPicker({ current, onPick, onBack }: { current: { providerId
 export function SearchField({
   value,
   onChange,
-  placeholder,
+  label,
   autoFocus = false,
-  end,
 }: {
   value: string;
   onChange: (value: string) => void;
-  placeholder: string;
+  /** What is searched. Screen readers say it. */
+  label: string;
   autoFocus?: boolean;
-  end?: ReactNode;
 }) {
+  const field = useRef<HTMLInputElement>(null);
   return (
     <label className="search">
       <Search size={18} aria-hidden />
       <input
+        ref={field}
         type="search"
-        placeholder={placeholder}
-        aria-label={placeholder}
+        placeholder="Search"
+        aria-label={label}
         value={value}
         autoFocus={autoFocus && !isTouch()}
         autoComplete="off"
@@ -191,12 +192,25 @@ export function SearchField({
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Escape' && value) {
+            event.preventDefault();
             event.stopPropagation();
             onChange('');
           } else if (event.key === 'Enter') event.currentTarget.blur();
         }}
       />
-      {end}
+      {value && (
+        <button
+          type="button"
+          className="search-clear"
+          aria-label="Clear"
+          onClick={() => {
+            onChange('');
+            field.current?.focus();
+          }}
+        >
+          <CircleX size={18} aria-hidden />
+        </button>
+      )}
     </label>
   );
 }

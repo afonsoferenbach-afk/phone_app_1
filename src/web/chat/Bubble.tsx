@@ -19,7 +19,7 @@ import type { Attachment, Bot, ErrorCode, Message, Quote } from '../../shared/ty
 import { Avatar } from '../components/ui.tsx';
 import { isTouch } from '../lib/device.ts';
 import { formatDuration, formatTime } from '../lib/format.ts';
-import { useLongPress } from '../lib/longpress.ts';
+import { isOnSelection, useLongPress } from '../lib/longpress.ts';
 import type { Outgoing } from '../lib/state.ts';
 import { Attachments, KIND_ICONS } from './Attachments.tsx';
 import { MarkdownText } from './Markdown.tsx';
@@ -65,8 +65,8 @@ export const MessageRow = memo(function MessageRow({ message, first, bot, member
         style={{ '--meta': `${space}px` } as CSSProperties}
         {...(waiting ? {} : press)}
         onContextMenu={(event) => {
-          // With a mouse, someone who selected text or points at a link expects the browser's own menu.
-          const own = window.getSelection()?.toString() || (event.target as HTMLElement).closest('a');
+          // With a mouse, someone who points at selected text or at a link expects the browser's own menu.
+          const own = isOnSelection(event) || (event.target as HTMLElement).closest('a');
           if (waiting || (own && !isTouch())) return;
           press.onContextMenu(event);
         }}

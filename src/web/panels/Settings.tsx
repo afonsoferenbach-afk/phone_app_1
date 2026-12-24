@@ -28,7 +28,7 @@ import { chatName, formatMoment, formatWhen } from '../lib/format.ts';
 import { checkGate } from '../lib/live.ts';
 import { ask, toast } from '../lib/overlays.ts';
 import { type Preferences, setPreference, usePreferences } from '../lib/preferences.ts';
-import { goBack, goHome, navigate } from '../lib/router.ts';
+import { goBack, navigate } from '../lib/router.ts';
 import { putSettings, useApp } from '../lib/state.ts';
 
 export function SettingsPanel() {
@@ -78,7 +78,7 @@ async function signOut(): Promise<void> {
     confirm: 'Sign out',
   });
   if (!yes || !(await attempt(() => api('POST', '/auth/logout')))) return;
-  goHome();
+  navigate({ chat: null, panel: null, side: null }, { replace: true });
   await checkGate();
 }
 

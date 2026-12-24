@@ -52,6 +52,7 @@ export function MessageList({ ref, chat, thread, outgoing, bots, members, readSe
   const readingFrom = useRef<string | null>(null);
   const started = useRef(false);
   const before = useRef({ first: '', last: 0, live: '', own: '', hasNewer: false, height: 0, view: 0 });
+  const floating = useRef<HTMLDivElement>(null);
   const [away, setAway] = useState(false);
   const [unseen, setUnseen] = useState(0);
   const group = chat.kind === 'group';
@@ -185,9 +186,35 @@ export function MessageList({ ref, chat, thread, outgoing, bots, members, readSe
     return () => observer.disconnect();
   }, [settle, measure]);
 
+  /** Shows the day at the top while a person scrolls, not when the list follows a new reply. */
+  const byHand = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const touched = (): void => {
+    clearTimeout(byHand.current);
+    byHand.current = setTimeout(() => {
+      byHand.current = undefined;
+      floating.current?.classList.remove('on');
+    }, 1200);
+  };
+  useEffect(() => () => clearTimeout(byHand.current), []);
+  const showDay = (list: HTMLElement): void => {
+    const chip = floating.current;
+    if (!chip || byHand.current === undefined) return;
+    if (!stick.current) touched();
+    let label = '';
+    let near = false;
+    for (const day of content.current?.querySelectorAll<HTMLElement>('.day') ?? []) {
+      const top = day.offsetTop - list.scrollTop;
+      if (top > -30 && top < 44) near = true;
+      if (top <= 0) label = day.textContent ?? '';
+    }
+    if (label) chip.firstElementChild!.textContent = label;
+    chip.classList.toggle('on', label !== '' && !near);
+  };
+
   const onScroll = (): void => {
     const list = scroller.current;
     if (!list) return;
+    showDay(list);
     const left = measure();
     if (list.scrollTop < 900 && thread.hasOlder) void loadOlder(chat.id);
     if (left < 900 && thread.hasNewer) void loadNewer(chat.id);
@@ -269,7 +296,19 @@ export function MessageList({ ref, chat, thread, outgoing, bots, members, readSe
   let day = rows.day;
   return (
     <div className="messages-frame">
-      <div className="messages" ref={scroller} onScroll={onScroll} tabIndex={-1}>
+      <div className="day floating-day" ref={floating} aria-hidden>
+        <span />
+      </div>
+      <div
+        className="messages"
+        ref={scroller}
+        tabIndex={-1}
+        onScroll={onScroll}
+        onWheel={touched}
+        onTouchMove={touched}
+        onPointerDown={(event) => event.target === event.currentTarget && touched()}
+        onKeyDown={touched}
+      >
         <div className="messages-inner" ref={content}>
           {thread.hasOlder ? (
             <div className="older">

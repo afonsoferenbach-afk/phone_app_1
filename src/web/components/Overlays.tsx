@@ -71,6 +71,8 @@ function Menu({ request }: { request: MenuRequest }) {
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const opener = useRef(document.activeElement as HTMLElement | null);
   const openedAt = useRef(Date.now());
+  /** A new touch began after the menu had opened. */
+  const touched = useRef(false);
 
   useLayoutEffect(() => {
     const menu = ref.current;
@@ -108,12 +110,14 @@ function Menu({ request }: { request: MenuRequest }) {
   };
 
   // The finger that opened the menu with a long press is still down. Lifting it must not choose or close anything.
-  const tooSoon = (): boolean => touch && Date.now() - openedAt.current < 350;
+  // A click without any finger comes from a keyboard or a screen reader.
+  const isStray = (event: MouseEvent): boolean => touch && !touched.current && event.detail > 0 && Date.now() - openedAt.current < 1000;
 
   return (
     <div
       className={touch ? 'menu-layer sheet' : 'menu-layer'}
-      onClick={() => !tooSoon() && closeMenu()}
+      onPointerDownCapture={() => (touched.current = true)}
+      onClick={(event) => !isStray(event) && closeMenu()}
       onContextMenu={(event) => {
         event.preventDefault();
         if (!touch) closeMenu();
@@ -123,7 +127,8 @@ function Menu({ request }: { request: MenuRequest }) {
         ref={ref}
         className="menu"
         role="menu"
-        style={touch ? undefined : (place ?? { visibility: 'hidden', left: 0, top: 0 })}
+        // Invisible until its place is known. With `visibility`, it couldn't take the focus.
+        style={touch ? undefined : (place ?? { opacity: 0, left: 0, top: 0 })}
         onKeyDown={onKeyDown}
         onClick={(event) => event.stopPropagation()}
       >
@@ -134,8 +139,8 @@ function Menu({ request }: { request: MenuRequest }) {
             type="button"
             role="menuitem"
             className={item.danger ? 'menu-item danger' : 'menu-item'}
-            onClick={() => {
-              if (tooSoon()) return;
+            onClick={(event) => {
+              if (isStray(event)) return;
               closeMenu();
               item.onSelect();
             }}

@@ -246,7 +246,8 @@ export function Composer({ ref, chat, bots, busy, quote, onQuote, editing, onEdi
         setChoice((choice + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length);
         return;
       }
-      if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) {
+      const complete = foldText(options[choice]?.name ?? '') === foldText(suggestions.typed);
+      if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey && !complete)) {
         event.preventDefault();
         pick(options[choice]?.name ?? options[0]!.name);
         return;
@@ -409,7 +410,7 @@ function TrayItem({ item, onRemove }: { item: Tray; onRemove: () => void }) {
   const Icon = KIND_ICONS[item.file?.kind ?? 'text'];
   const picture = item.file?.kind === 'image' ? fileUrl(item.file) : item.preview;
   return (
-    <div className={picture ? 'tray-item picture' : 'tray-item'} title={item.name}>
+    <div className={picture ? 'tray-item photo' : 'tray-item'} title={item.name}>
       {picture ? (
         <img src={picture} alt={item.name} />
       ) : (

@@ -78,6 +78,7 @@ export async function checkGate(): Promise<void> {
   try {
     const gate = await api<GateState>('GET', '/gate');
     if (gate.state === 'ready') {
+      if (get().phase !== 'ready') set({ phase: 'loading' });
       connect();
       return;
     }

@@ -1,15 +1,17 @@
-import { Check, Search } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 import { foldText, plainPreview } from '../../shared/text.ts';
 import type { Message } from '../../shared/types.ts';
 import { DialogBox } from '../components/Overlays.tsx';
 import { Avatar, Button } from '../components/ui.tsx';
 import { sendMessage } from '../lib/actions.ts';
-import { copyText, isTouch } from '../lib/device.ts';
 import { chatName, formatDuration, formatMoment, formatNumber, plural } from '../lib/format.ts';
 import { closeDialog, toast } from '../lib/overlays.ts';
 import { navigate } from '../lib/router.ts';
 import { useApp } from '../lib/state.ts';
+import { SearchField } from '../panels/ModelList.tsx';
+import { MarkdownText } from './Markdown.tsx';
+import { PlainText } from './PlainText.tsx';
 
 export function ForwardDialog({ message }: { message: Message }) {
   const chats = useApp((state) => state.chats);
@@ -46,10 +48,7 @@ export function ForwardDialog({ message }: { message: Message }) {
         </>
       }
     >
-      <label className="search">
-        <Search size={18} aria-hidden />
-        <input type="search" placeholder="Search" aria-label="Search chats" value={query} onChange={(event) => setQuery(event.target.value)} autoFocus={!isTouch()} />
-      </label>
+      <SearchField value={query} onChange={setQuery} label="Search chats" autoFocus />
       <div className="forward-list">
         {list.map(({ chat, name }) => {
           const on = picked.includes(chat.id);
@@ -77,26 +76,13 @@ export function ForwardDialog({ message }: { message: Message }) {
   );
 }
 
-export function SelectText({ text }: { text: string }) {
+/** One message by itself. In the chat, holding a finger on it opens the menu instead of selecting words. */
+export function SelectText({ message }: { message: Message }) {
   return (
-    <DialogBox
-      title="Select text"
-      footer={
-        <>
-          <Button
-            kind="quiet"
-            onClick={async () => {
-              toast((await copyText(text)) ? 'Copied' : 'This browser didn’t allow copying.');
-              closeDialog();
-            }}
-          >
-            Copy all
-          </Button>
-          <Button onClick={closeDialog}>Done</Button>
-        </>
-      }
-    >
-      <div className="select-text">{text}</div>
+    <DialogBox title="Select text" footer={<Button onClick={closeDialog}>Done</Button>}>
+      <div className="select-text">
+        {message.role === 'user' ? <PlainText text={message.text} bots={[]} /> : <MarkdownText text={message.text} live={false} />}
+      </div>
     </DialogBox>
   );
 }

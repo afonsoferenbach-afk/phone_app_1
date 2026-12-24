@@ -196,6 +196,19 @@
   }
 }
 
+/* When a phone is held sideways, its camera is next to the columns at the edges. The others don't have to make room. */
+@media (min-width: 768px) {
+  .left {
+    --safe-left: 0px;
+    --safe-right: 0px;
+  }
+
+  .middle,
+  .right {
+    --safe-left: 0px;
+  }
+}
+
 /* ---- One screen in a column --------------------------------------------------------------------- */
 
 .panel {
@@ -212,11 +225,11 @@
   align-items: center;
   gap: 6px;
   min-height: calc(64px + var(--safe-top));
-  padding: calc(8px + var(--safe-top)) 12px 8px 20px;
+  padding: calc(8px + var(--safe-top)) max(12px, var(--safe-right)) 8px max(20px, var(--safe-left));
 }
 
 .panel-head.with-back {
-  padding-left: 10px;
+  padding-left: max(10px, var(--safe-left));
 }
 
 .panel-head h1 {
@@ -245,7 +258,7 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  padding-bottom: calc(28px + var(--safe-bottom));
+  padding: 0 var(--safe-right) calc(28px + var(--safe-bottom)) var(--safe-left);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -254,7 +267,7 @@
 .panel-foot {
   display: flex;
   flex: none;
-  padding: 10px 20px calc(12px + var(--safe-bottom));
+  padding: 10px max(20px, var(--safe-right)) calc(12px + var(--safe-bottom)) max(20px, var(--safe-left));
   border-top: 1px solid var(--line);
 }
 
@@ -276,7 +289,7 @@
   left: 0;
   display: flex;
   height: calc(56px + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
@@ -328,7 +341,7 @@
 
   .panel-head {
     min-height: calc(58px + var(--safe-top));
-    padding-right: 10px;
+    padding-right: max(10px, var(--safe-right));
   }
 
   .panel-head:not(.with-back) h1 {
@@ -338,27 +351,12 @@
   }
 
   .panel-head.with-back {
-    padding-left: 6px;
+    padding-left: max(6px, var(--safe-left));
     border-bottom: 1px solid var(--line);
   }
 
   .panel-head.with-back + .panel-body {
     padding-top: 6px;
-  }
-}
-
-/* A phone on its side has the camera next to the text. */
-@media (orientation: landscape) and (max-width: 999px) {
-  .panel-head,
-  .panel-body,
-  .panel-foot {
-    padding-right: max(12px, var(--safe-right));
-  }
-
-  .left .panel-head,
-  .left .panel-body,
-  .left .panel-foot {
-    padding-right: 12px;
   }
 }
 
@@ -370,7 +368,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px;
+  padding: calc(24px + var(--safe-top)) max(24px, var(--safe-right)) calc(24px + var(--safe-bottom)) max(24px, var(--safe-left));
   overflow-y: auto;
   background: var(--bg-soft);
   text-align: center;
@@ -460,7 +458,7 @@
   display: flex;
   width: 100%;
   height: var(--app-height, 100dvh);
-  padding: calc(24px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+  padding: calc(24px + var(--safe-top)) max(20px, var(--safe-right)) calc(24px + var(--safe-bottom)) max(20px, var(--safe-left));
   overflow-y: auto;
   background: var(--bg-soft);
 }

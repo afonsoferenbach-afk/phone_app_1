@@ -96,7 +96,8 @@ export function createApp(parts: AppParts) {
     c.header('x-frame-options', 'DENY');
     c.header('referrer-policy', 'no-referrer');
     c.header('permissions-policy', 'camera=(), geolocation=(), microphone=()');
-    c.header('cross-origin-opener-policy', 'same-origin');
+    // Browsers only accept this one on secure addresses, and complain about it on others.
+    if (isHttps(c)) c.header('cross-origin-opener-policy', 'same-origin');
     if (!c.res.headers.has('content-security-policy')) {
       c.header(
         'content-security-policy',

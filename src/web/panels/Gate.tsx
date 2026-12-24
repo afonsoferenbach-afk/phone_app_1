@@ -21,20 +21,29 @@ function Frame({ children }: { children: ReactNode }) {
 }
 
 export function Starting() {
-  const offline = useApp((state) => state.link === 'offline');
+  const link = useApp((state) => state.link);
   // A quick start shouldn't flash a loading screen.
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), 500);
     return () => clearTimeout(timer);
   }, []);
-  if (!slow && !offline) return null;
+  if (!slow && link === 'connecting') return null;
   return (
     <Frame>
-      {offline ? (
+      {link === 'offline' ? (
         <>
           <h1>Can’t reach {APP_NAME}</h1>
           <p>Check that the computer that runs it is on, that the app is started there, and that this device is on the same network.</p>
+          <Button onClick={() => void checkGate()}>Try again</Button>
+        </>
+      ) : link === 'blocked' ? (
+        <>
+          <h1>Almost there</h1>
+          <p>
+            You’re signed in, but something between this device and {APP_NAME}, such as a proxy, a firewall or a VPN, blocks its live connection. Turn that off for
+            this address, or allow WebSocket connections there.
+          </p>
           <Button onClick={() => void checkGate()}>Try again</Button>
         </>
       ) : (

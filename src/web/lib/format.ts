@@ -63,12 +63,12 @@ export function chatName(chat: Chat, bots: Record<string, Bot>): string {
   return bots[chat.botIds[0] ?? '']?.name ?? 'Deleted contact';
 }
 
-const ATTACHMENT = { image: 'Photo', pdf: 'PDF', text: 'Document' } as const;
+export const FILE_WORDS = { image: 'Photo', pdf: 'PDF', text: 'Document' } as const;
 
 /** The grey line under a name in the chat list. */
 export function previewText(preview: MessagePreview): string {
   if (preview.text) return preview.text;
-  if (preview.attachment) return ATTACHMENT[preview.attachment];
+  if (preview.attachment) return FILE_WORDS[preview.attachment];
   switch (preview.status) {
     case 'error':
       return 'Couldn’t answer';

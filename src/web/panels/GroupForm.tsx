@@ -7,7 +7,7 @@ import { Avatar, Button, Choices, Empty, Field, Panel, Section, Switch, TextArea
 import { attempt, patchChat } from '../lib/actions.ts';
 import { api } from '../lib/api.ts';
 import { plural } from '../lib/format.ts';
-import { goBack, navigate } from '../lib/router.ts';
+import { goBack, navigate, switchTo } from '../lib/router.ts';
 import { putChat, useApp } from '../lib/state.ts';
 import { byName } from './Contacts.tsx';
 import { SearchField } from './ModelList.tsx';
@@ -29,7 +29,7 @@ export function MemberPicker({ picked, onChange, without = [] }: { picked: strin
   };
   return (
     <>
-      <SearchField value={query} onChange={setQuery} placeholder="Search contacts" />
+      <SearchField value={query} onChange={setQuery} label="Search contacts" />
       {picked.length > 0 && (
         <div className="picked">
           {picked.map((id) => {
@@ -63,7 +63,7 @@ export function MemberPicker({ picked, onChange, without = [] }: { picked: strin
           {!wanted && (
             <>
               <p>A group needs contacts first.</p>
-              <Button onClick={() => navigate({ panel: 'contacts' })}>Add contacts</Button>
+              <Button onClick={() => switchTo({ panel: 'contacts' })}>Add contacts</Button>
             </>
           )}
         </Empty>

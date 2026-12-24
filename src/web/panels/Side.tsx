@@ -1,5 +1,5 @@
 import { Bell, BellOff, Bookmark, Cpu, Download, EllipsisVertical, Eraser, MessageCircle, Pencil, ScrollText, Search, SearchX, Trash2, UserMinus, UserPlus } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { plainPreview } from '../../shared/text.ts';
 import type { Bot, Chat } from '../../shared/types.ts';
 import { clearChat, confirmDelete, saveChat } from '../components/chat-menu.ts';
@@ -8,7 +8,7 @@ import { jumpTo, openChatWith, patchChat } from '../lib/actions.ts';
 import { isPhone } from '../lib/device.ts';
 import { formatWhen, plural } from '../lib/format.ts';
 import { ask, openMenu } from '../lib/overlays.ts';
-import { goBack, navigate } from '../lib/router.ts';
+import { goBack, isReturning, navigate } from '../lib/router.ts';
 import { useApp } from '../lib/state.ts';
 import { Marked, useMessageSearch } from './Chats.tsx';
 import { ContactForm } from './ContactForm.tsx';
@@ -155,13 +155,17 @@ function GroupInfo({ chat }: { chat: Chat }) {
   );
 }
 
+/** What you searched for in each chat, for when you come back from a message you found. */
+const searched = new Map<string, string>();
+
 function ChatSearch({ chat }: { chat: Chat }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => (isReturning() && searched.get(chat.id)) || '');
+  useEffect(() => void searched.set(chat.id, query), [chat.id, query]);
   const wanted = query.trim();
   const { hits, error } = useMessageSearch(wanted, chat.id);
   return (
     <Panel title="Search messages" back={{ side: null }} close>
-      <SearchField value={query} onChange={setQuery} placeholder="Search in this chat" autoFocus />
+      <SearchField value={query} onChange={setQuery} label="Search in this chat" autoFocus />
       {error && <p className="hint pad">{error}</p>}
       {!hits && !error && <Loading label="Searching…" />}
       {hits?.map(({ message, snippet }) => (
