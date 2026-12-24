@@ -1,0 +1,739 @@
+/* Colours, type and the small parts that are used everywhere. */
+
+:root {
+  --font:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Ubuntu, Cantarell, Arial, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-soft: #f7f5f3;
+  --bg-chat: #f5f1eb;
+  --raised: #ffffff;
+  --hover: #f6f5f4;
+  --active: #f0eeec;
+  --in: #ffffff;
+  --out: #d9fdd3;
+  --line: rgba(0, 0, 0, 0.1);
+  --line-strong: rgba(0, 0, 0, 0.45);
+  --text: #0a0a0a;
+  --text-2: rgba(0, 0, 0, 0.6);
+  --text-3: rgba(0, 0, 0, 0.55);
+  --accent: #1daa61;
+  --accent-strong: #137a45;
+  --accent-text: #ffffff;
+  --accent-soft: #d9fdd3;
+  --accent-soft-text: #15603e;
+  --badge: #1b8755;
+  --link: #02689a;
+  --danger: #c4183c;
+  --danger-bg: #c4183c;
+  --danger-soft: #fdecef;
+  --tick: #1b94c9;
+  --doodle: #b5a58b;
+  --doodle-strength: 0.32;
+  --shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  --shadow-high: 0 2px 5px rgba(11, 20, 26, 0.16), 0 6px 22px rgba(11, 20, 26, 0.14);
+  --scrim: rgba(11, 20, 26, 0.42);
+  --code-bg: #f6f5f3;
+  --inset: rgba(0, 0, 0, 0.055);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #161717;
+  --bg-soft: #1d1f1f;
+  --bg-chat: #161717;
+  --raised: #242626;
+  --hover: #242626;
+  --active: #2e3030;
+  --in: #242626;
+  --out: #144d37;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.45);
+  --text: #fafafa;
+  --text-2: rgba(255, 255, 255, 0.64);
+  --text-3: rgba(255, 255, 255, 0.58);
+  --accent: #21c063;
+  --accent-strong: #21c063;
+  --accent-text: #0a0a0a;
+  --accent-soft: #103529;
+  --accent-soft-text: #d9fdd3;
+  --badge: #21c063;
+  --link: #6fcbf3;
+  --danger: #fb7a8e;
+  --danger-bg: #d8405a;
+  --danger-soft: #3b1c22;
+  --tick: #53bdeb;
+  --doodle: #ffffff;
+  --doodle-strength: 0.055;
+  --shadow: 0 1px 0.5px rgba(0, 0, 0, 0.3);
+  --shadow-high: 0 2px 5px rgba(0, 0, 0, 0.4), 0 6px 24px rgba(0, 0, 0, 0.45);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --code-bg: #1a1c1c;
+  --inset: rgba(255, 255, 255, 0.07);
+}
+
+/* Twelve pairs for avatars and names. */
+[data-color='0'] { --c-bg: #cdefe6; --c-fg: #00695c; }
+[data-color='1'] { --c-bg: #fbe0d3; --c-fg: #a6401a; }
+[data-color='2'] { --c-bg: #fbe9bf; --c-fg: #8a5a00; }
+[data-color='3'] { --c-bg: #ddf2c8; --c-fg: #3d6b0e; }
+[data-color='4'] { --c-bg: #fbd9e8; --c-fg: #a81c62; }
+[data-color='5'] { --c-bg: #d6e6fd; --c-fg: #1d5bb8; }
+[data-color='6'] { --c-bg: #e5dcfc; --c-fg: #6239be; }
+[data-color='7'] { --c-bg: #fdd9d9; --c-fg: #b3261e; }
+[data-color='8'] { --c-bg: #cdebf7; --c-fg: #00658a; }
+[data-color='9'] { --c-bg: #cff1da; --c-fg: #116b3a; }
+[data-color='10'] { --c-bg: #e6e6e3; --c-fg: #55554f; }
+[data-color='11'] { --c-bg: #dde3ea; --c-fg: #3d4f63; }
+[data-theme='dark'] [data-color='0'] { --c-bg: #0e3b35; --c-fg: #6fd9c6; }
+[data-theme='dark'] [data-color='1'] { --c-bg: #4a2416; --c-fg: #f5a987; }
+[data-theme='dark'] [data-color='2'] { --c-bg: #44320a; --c-fg: #edc25a; }
+[data-theme='dark'] [data-color='3'] { --c-bg: #2a3d12; --c-fg: #aedb76; }
+[data-theme='dark'] [data-color='4'] { --c-bg: #47172f; --c-fg: #f29bc3; }
+[data-theme='dark'] [data-color='5'] { --c-bg: #16315c; --c-fg: #93bdf9; }
+[data-theme='dark'] [data-color='6'] { --c-bg: #322160; --c-fg: #bda5f7; }
+[data-theme='dark'] [data-color='7'] { --c-bg: #4d1b18; --c-fg: #f5a29c; }
+[data-theme='dark'] [data-color='8'] { --c-bg: #0b3646; --c-fg: #7ccdeb; }
+[data-theme='dark'] [data-color='9'] { --c-bg: #113d25; --c-fg: #7cdba0; }
+[data-theme='dark'] [data-color='10'] { --c-bg: #3a3a38; --c-fg: #c9c9c4; }
+[data-theme='dark'] [data-color='11'] { --c-bg: #2b3644; --c-fg: #afc1d6; }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+}
+
+body {
+  color: var(--text);
+  font: 15px/1.4 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+a {
+  color: var(--link);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+noscript {
+  display: block;
+  padding: 40px;
+}
+
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent;
+  }
+}
+
+/* ---- Small parts ------------------------------------------------------------------------- */
+
+.avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--c-bg);
+  color: var(--c-fg);
+  font-weight: 500;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.avatar > img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-check {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: var(--accent-text);
+}
+
+.avatar-check.remove {
+  top: -2px;
+  bottom: auto;
+  background: var(--text-2);
+  color: var(--bg);
+}
+
+[data-theme='light'] .avatar-check.remove {
+  background: #5b6368;
+}
+
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--text);
+  transition: background 0.12s;
+}
+
+.icon-button:active {
+  background: var(--active);
+}
+
+@media (hover: hover) {
+  .icon-button:hover {
+    background: var(--hover);
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 22px;
+  border-radius: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  transition:
+    background 0.12s,
+    filter 0.12s;
+}
+
+.button.primary {
+  background: var(--accent-strong);
+  color: var(--accent-text);
+}
+
+.button.danger {
+  background: var(--danger-bg);
+  color: #fff;
+}
+
+.button.quiet {
+  color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.button.small {
+  min-height: 36px;
+  padding: 6px 16px;
+}
+
+.button:disabled {
+  opacity: 0.45;
+}
+
+.button:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    filter: brightness(0.95);
+  }
+
+  .button.quiet:hover:not(:disabled) {
+    background: var(--hover);
+    filter: none;
+  }
+
+  [data-theme='dark'] .button.primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+}
+
+.link {
+  color: var(--accent-strong);
+  font-weight: 500;
+}
+
+button.link:hover {
+  text-decoration: underline;
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 20px;
+  color: var(--text-2);
+}
+
+.count,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--badge);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---- Everything on top of the page --------------------------------------------------------- */
+
+.menu-layer {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+}
+
+.menu {
+  position: absolute;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: calc(var(--app-height, 100dvh) - 16px);
+  padding: 8px;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: var(--raised);
+  box-shadow: var(--shadow-high);
+  animation: pop 0.12s ease-out;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+.menu-item > svg {
+  color: var(--text-2);
+}
+
+.menu-item.danger,
+.menu-item.danger > svg {
+  color: var(--danger);
+}
+
+.menu-item:focus-visible {
+  outline: none;
+  background: var(--hover);
+}
+
+[data-theme='dark'] .menu-item:focus-visible {
+  background: var(--active);
+}
+
+@media (hover: hover) {
+  .menu-item:hover {
+    background: var(--hover);
+  }
+
+  [data-theme='dark'] .menu-item:hover {
+    background: var(--active);
+  }
+}
+
+.menu-title {
+  padding: 6px 12px 8px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.reactions {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin-bottom: 6px;
+  padding: 0 2px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.reactions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 23px;
+  line-height: 1;
+  transition: transform 0.12s;
+}
+
+.reactions button[aria-pressed='true'] {
+  background: var(--active);
+}
+
+@media (hover: hover) {
+  .reactions button:hover {
+    transform: scale(1.18);
+  }
+}
+
+/* With a finger, menus come up from the bottom, where the thumb is. */
+.menu-layer.sheet {
+  background: var(--scrim);
+  animation: fade 0.18s;
+}
+
+.sheet .menu {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: 520px;
+  max-height: min(calc(var(--app-height, 100dvh) - 60px), 640px);
+  margin: 0 auto;
+  padding: 10px 10px calc(10px + var(--safe-bottom));
+  border-radius: 20px 20px 0 0;
+  animation: rise 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.sheet .menu-item {
+  gap: 16px;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.sheet .reactions {
+  padding: 4px 6px 12px;
+}
+
+.sheet .reactions button {
+  width: 46px;
+  height: 46px;
+  font-size: 29px;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.modal {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 16px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.modal[open] {
+  position: fixed;
+  top: var(--app-top, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--app-height, 100dvh);
+}
+
+.modal::backdrop {
+  background: var(--scrim);
+  animation: fade 0.18s;
+}
+
+.modal-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(440px, 100%);
+  max-height: 100%;
+  padding: 24px;
+  border-radius: 22px;
+  background: var(--raised);
+  box-shadow: var(--shadow-high);
+  animation: pop 0.16s ease-out;
+}
+
+[data-theme='dark'] .modal-box {
+  background: #1f2121;
+}
+
+.modal-box > h2 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.modal-box > p {
+  color: var(--text-2);
+}
+
+.modal-scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0 -24px;
+  padding: 2px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.toast-place {
+  position: fixed;
+  z-index: 60;
+  top: calc(var(--app-top, 0px) + var(--app-height, 100dvh) - 96px - var(--safe-bottom));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 0;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.toast {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 11px 18px;
+  border-radius: 14px;
+  background: #1f2c33;
+  color: #fff;
+  box-shadow: var(--shadow-high);
+  font-size: 14.5px;
+  pointer-events: auto;
+  animation: pop 0.16s ease-out;
+}
+
+[data-theme='dark'] .toast {
+  background: #ececec;
+  color: #111;
+}
+
+.toast button {
+  flex: none;
+  color: #6be39a;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .toast button {
+  color: #0f6b3b;
+}
+
+/* ---- Emoji ---------------------------------------------------------------------------------- */
+
+.emoji-grid {
+  display: flex;
+  flex-direction: column;
+  height: 300px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.emoji-tabs {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.emoji-tabs button {
+  flex: 1;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.emoji-list {
+  position: relative;
+  flex: 1;
+  padding: 4px 10px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.emoji-list h3 {
+  padding: 8px 4px 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.emoji-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+}
+
+.emoji-items button {
+  height: 38px;
+  border-radius: 8px;
+  font-size: 24px;
+  line-height: 38px;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .emoji-tabs button:hover,
+  .emoji-items button:hover {
+    background: var(--active);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  body {
+    font-size: 16px;
+  }
+
+  .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .button {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .spinner {
+    animation-duration: 1.6s !important;
+  }
+}

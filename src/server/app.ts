@@ -669,16 +669,15 @@ export function createApp(parts: AppParts) {
   return app;
 }
 
-export function snapshot(parts: Pick<AppParts, 'store' | 'services' | 'version'>): Snapshot {
-  const { store, services } = parts;
+export function snapshot(parts: Pick<AppParts, 'store' | 'services' | 'files'>): Snapshot {
+  const { store, services, files } = parts;
   return {
     settings: { ...store.settings },
     providers: [...store.providers.values()],
     bots: [...store.bots.values()],
     chats: [...store.chats.values()],
     pulls: services.pulls(),
-    serverTime: Date.now(),
-    version: parts.version,
+    build: files.build,
   };
 }
 

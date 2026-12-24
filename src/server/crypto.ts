@@ -7,7 +7,7 @@ import {
   scryptSync,
   timingSafeEqual,
 } from 'node:crypto';
-import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
@@ -69,6 +69,7 @@ export class SecretBox {
   /** Uses the given secret, or a random key kept in its own file next to the database. */
   static open(dataDir: string, secret: string | null): SecretBox {
     if (secret) return new SecretBox(scryptSync(secret, 'parley-api-keys', 32));
+    mkdirSync(dataDir, { recursive: true, mode: 0o700 });
     const path = join(dataDir, 'secret.key');
     if (!existsSync(path)) writeFileSync(path, randomBytes(32).toString('base64') + '\n', { mode: 0o600, flag: 'wx' });
     try {

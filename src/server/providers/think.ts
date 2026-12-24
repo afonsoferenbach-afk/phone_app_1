@@ -12,8 +12,8 @@ const CLOSE = ['</think>', '</thinking>'];
 export class ThinkSplitter {
   #state: 'start' | 'thinking' | 'text' | 'done' = 'start';
   #held = '';
-  #lastChar = '';
-  #fences = 0;
+  /** The answer so far, needed to tell whether a tag stands inside a block of code. */
+  #seen = '';
 
   *push(piece: string): Generator<StreamEvent> {
     let text = this.#held + piece;
@@ -61,7 +61,7 @@ export class ThinkSplitter {
         const keep = Math.min(partialTagLength(text, CLOSE), text.length - from);
         this.#held = text.slice(text.length - keep);
         text = text.slice(0, text.length - keep);
-        this.#remember(text);
+        this.#seen += text;
       }
     }
 
@@ -76,19 +76,9 @@ export class ThinkSplitter {
 
   /** A real closing tag stands at the start of a line and outside code. */
   #isOrphanClose(text: string, at: number): boolean {
-    const before = at > 0 ? text[at - 1] : this.#lastChar;
-    return before === '\n' && (this.#fences + countFences(text.slice(0, at))) % 2 === 0;
+    const before = this.#seen + text.slice(0, at);
+    return before.endsWith('\n') && (before.split('```').length - 1) % 2 === 0;
   }
-
-  #remember(text: string): void {
-    if (!text) return;
-    this.#lastChar = text[text.length - 1]!;
-    this.#fences += countFences(text);
-  }
-}
-
-function countFences(text: string): number {
-  return text.split('```').length - 1;
 }
 
 function firstTag(text: string, tags: string[], from = 0): { at: number; tag: string } | null {

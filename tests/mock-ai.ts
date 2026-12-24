@@ -177,6 +177,9 @@ export class MockAi {
     }
 
     // Conversations
+    if (request.method !== 'POST' || !/(?:messages|responses|completions|chat|:streamGenerateContent)$/.test(path)) {
+      return json(404, { error: { message: 'Not found' } });
+    }
     const model = wire === 'gemini' ? decodeURIComponent(/models\/([^:]+):/.exec(path)?.[1] ?? '') : body?.model;
     const entry: MockRequest = { wire, model, headers: request.headers, body, aborted: false };
     this.requests.push(entry);

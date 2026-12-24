@@ -27,6 +27,8 @@ export interface ModelInfo {
   createdAt?: number | null;
   /** Size on disk in bytes, for models on your own computer. */
   sizeBytes?: number | null;
+  /** Runs in the maker's cloud, although the program that offers it is on your own computer. */
+  remote?: boolean;
   /** The maker can answer with another of its models when this one declines a request. */
   refusalFallback?: boolean;
 }
@@ -244,8 +246,8 @@ export interface Snapshot {
   bots: Bot[];
   chats: Chat[];
   pulls: PullProgress[];
-  serverTime: number;
-  version: string;
+  /** Changes with every update of the website, so open pages know when to reload. */
+  build: string;
 }
 
 /** A model being downloaded by Ollama. */

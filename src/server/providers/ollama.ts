@@ -10,12 +10,15 @@ interface OllamaTag {
   name?: string;
   model?: string;
   size?: number;
+  /** Set for models that run in Ollama's cloud. */
+  remote_host?: string;
   details?: { family?: string; parameter_size?: string };
 }
 
 interface OllamaShow {
   capabilities?: string[];
   model_info?: Record<string, unknown>;
+  remote_host?: string;
 }
 
 interface OllamaChunk {
@@ -50,6 +53,9 @@ function thinkValue(effort: Effort | null): boolean | string | undefined {
   return effort === 'minimal' ? 'low' : effort === 'xhigh' ? 'max' : effort;
 }
 
+/** The Ollama on your computer can pass some models on to Ollama's cloud. Their names usually end in "cloud" too. */
+const isRemote = (id: string, host: string | undefined): boolean => Boolean(host) || /[-:]cloud$/i.test(id);
+
 /** Ollama's own API, on your computer or in its cloud. */
 export const ollama: Adapter = {
   async listModels(connection, signal) {
@@ -63,11 +69,13 @@ export const ollama: Adapter = {
       const id = tag.model ?? tag.name ?? '';
       if (!id || NOT_CHAT.test(id) || /bert/i.test(tag.details?.family ?? '')) return [];
       const size = tag.details?.parameter_size;
+      const remote = connection.local && isRemote(id, tag.remote_host);
       return [
         {
           ...bareModel(id, id.replace(/:latest$/, '')),
-          sizeBytes: connection.local ? (tag.size ?? null) : null,
+          sizeBytes: connection.local && !remote ? (tag.size ?? null) : null,
           ...(size ? { detail: `${size} parameters` } : {}),
+          ...(remote ? { remote } : {}),
         },
       ];
     });
@@ -90,6 +98,7 @@ export const ollama: Adapter = {
       images: can ? can.includes('vision') : null,
       pdfs: false,
       thinking,
+      ...(connection.local && isRemote(id, show.remote_host) ? { remote: true } : {}),
       efforts: !thinking ? [] : /gpt-oss/i.test(id) ? ['low', 'medium', 'high'] : ['none'],
     };
   },

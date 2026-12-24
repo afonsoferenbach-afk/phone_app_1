@@ -50,8 +50,9 @@ export class StaticFiles {
     }
   }
 
-  get isEmpty(): boolean {
-    return !this.#files.has('/index.html');
+  /** A fingerprint of the page, which names every other file it uses. */
+  get build(): string {
+    return this.#files.get('/index.html')?.etag ?? 'none';
   }
 
   serve(c: Context): Response | null {
