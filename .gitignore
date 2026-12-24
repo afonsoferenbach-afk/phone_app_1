@@ -1,0 +1,16 @@
+node_modules/
+dist/
+
+# Your chats, uploaded files and encrypted API keys live here. Never commit it.
+data/
+
+.env
+.env.*
+!.env.example
+
+*.log
+.DS_Store
+Thumbs.db
+coverage/
+test-results/
+playwright-report/

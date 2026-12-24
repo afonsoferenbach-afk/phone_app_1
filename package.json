@@ -1,0 +1,52 @@
+{
+  "name": "parley",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A self-hosted, WhatsApp-style messenger for chatting with any AI model: Claude, GPT, Gemini, open models, or models running on your own computer.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build --logLevel warn && vite build --logLevel warn --config vite.server.config.ts",
+    "reset-password": "node scripts/start.mjs --reset-password",
+    "typecheck": "tsc -p tsconfig.server.json && tsc -p tsconfig.web.json",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@hono/node-server": "^2.1.13",
+    "@vitejs/plugin-react": "^6.4.0",
+    "highlight.js": "^11.13.0",
+    "hono": "^5.0.5",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "unpdf": "^3.1.0",
+    "uqr": "^0.1.3",
+    "vite": "^8.4.5",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "katex": "$katex"
+  }
+}
