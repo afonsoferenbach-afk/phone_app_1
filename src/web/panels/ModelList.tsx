@@ -175,6 +175,7 @@ export function SearchField({
   autoFocus?: boolean;
 }) {
   const field = useRef<HTMLInputElement>(null);
+  const first = autoFocus && !isTouch();
   return (
     <label className="search">
       <Search size={18} aria-hidden />
@@ -184,7 +185,8 @@ export function SearchField({
         placeholder="Search"
         aria-label={label}
         value={value}
-        autoFocus={autoFocus && !isTouch()}
+        autoFocus={first}
+        data-first={first || undefined}
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}

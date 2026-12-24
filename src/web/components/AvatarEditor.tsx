@@ -26,7 +26,8 @@ export function AvatarEditor({ value, name, onChange }: { value: AvatarData; nam
 
   return (
     <div className="avatar-editor">
-      <button type="button" className="avatar-big" aria-label="Choose a picture" onClick={() => file.current?.click()}>
+      <button type="button" className="avatar-big" onClick={() => file.current?.click()}>
+        <span className="sr-only">Choose a picture</span>
         <Avatar avatar={value.text || value.fileId ? value : { ...value, text: initials(name) }} size={112} />
         {busy && (
           <span className="avatar-busy">

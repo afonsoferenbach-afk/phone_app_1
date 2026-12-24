@@ -18,7 +18,7 @@ import { AVATAR_COLORS } from '../../shared/text.ts';
 import type { Attachment, Bot, ErrorCode, Message, Quote } from '../../shared/types.ts';
 import { Avatar } from '../components/ui.tsx';
 import { isTouch } from '../lib/device.ts';
-import { formatDuration, formatTime } from '../lib/format.ts';
+import { formatDuration, formatTime, isRightToLeft } from '../lib/format.ts';
 import { isOnSelection, useLongPress } from '../lib/longpress.ts';
 import type { Outgoing } from '../lib/state.ts';
 import { Attachments, KIND_ICONS } from './Attachments.tsx';
@@ -61,7 +61,7 @@ export const MessageRow = memo(function MessageRow({ message, first, bot, member
     <div className={rowClass(mine, first, message.reaction !== null, group)} data-id={message.id} {...swipe}>
       {group && !mine && <span className="bubble-avatar">{first && <Avatar avatar={bot?.avatar ?? null} size={30} />}</span>}
       <div
-        className={isBare(message) ? 'bubble dots-only' : 'bubble'}
+        className={isBare(message) ? 'bubble dots-only' : bubbleClass(message.text)}
         style={{ '--meta': `${space}px` } as CSSProperties}
         {...(waiting ? {} : press)}
         onContextMenu={(event) => {
@@ -132,7 +132,7 @@ export const OutgoingRow = memo(function OutgoingRow({ item, first, members, act
   const press = useLongPress((at) => actions.outgoingMenu(item, at));
   return (
     <div className={rowClass(true, first, false, false)}>
-      <div className="bubble" style={{ '--meta': `${30 + time.length * 6.5}px` } as CSSProperties} {...press}>
+      <div className={bubbleClass(item.text)} style={{ '--meta': `${30 + time.length * 6.5}px` } as CSSProperties} {...press}>
         {first && <Tail />}
         {item.forwardedFrom && (
           <div className="forwarded">
@@ -162,6 +162,9 @@ export const OutgoingRow = memo(function OutgoingRow({ item, first, members, act
     </div>
   );
 });
+
+/** Text that runs from the right needs a line of its own for the time. */
+const bubbleClass = (text: string): string => (isRightToLeft(text) ? 'bubble rtl' : 'bubble');
 
 function rowClass(mine: boolean, first: boolean, reaction: boolean, group: boolean): string {
   return `message ${mine ? 'mine' : 'theirs'}${first ? ' first' : ''}${reaction ? ' has-reaction' : ''}${group ? ' in-group' : ''}`;

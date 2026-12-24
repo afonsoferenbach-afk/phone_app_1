@@ -253,7 +253,7 @@ function messageMenu(
   const header = live ? undefined : (
     <div className="reactions" role="group" aria-label="React">
       {QUICK_REACTIONS.map((emoji) => (
-        <button key={emoji} type="button" aria-label={emoji} aria-pressed={message.reaction === emoji} onClick={() => react(emoji)}>
+        <button key={emoji} type="button" role="menuitemcheckbox" aria-checked={message.reaction === emoji} onClick={() => react(emoji)}>
           {emoji}
         </button>
       ))}

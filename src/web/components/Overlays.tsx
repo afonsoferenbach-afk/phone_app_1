@@ -18,13 +18,17 @@ export function Overlays() {
   );
 }
 
-/** A window on top of the page. Uses the browser's own dialog, which takes care of focus and the Escape key. */
+/**
+ * A window on top of the page. Uses the browser's own dialog, which takes care of focus and the Escape key.
+ * The part marked with `data-first` gets the focus. React's own `autoFocus` comes too early, before the window is open.
+ */
 export function Modal({ className = '', label, onClose, children }: { className?: string; label: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     dialog.showModal();
+    dialog.querySelector<HTMLElement>('[data-first]')?.focus();
     return () => dialog.close();
   }, []);
   const onClick = (event: MouseEvent): void => {
@@ -53,10 +57,11 @@ function Ask({ question }: { question: Question }) {
         <h2>{question.title}</h2>
         {question.text && <p>{question.text}</p>}
         <div className="modal-buttons">
-          <Button kind="quiet" onClick={() => question.answer(false)}>
+          {/* Pressing Enter once too often must not delete anything. */}
+          <Button kind="quiet" onClick={() => question.answer(false)} data-first={question.danger || undefined}>
             {question.cancel ?? 'Cancel'}
           </Button>
-          <Button kind={question.danger ? 'danger' : 'primary'} onClick={() => question.answer(true)} autoFocus>
+          <Button kind={question.danger ? 'danger' : 'primary'} onClick={() => question.answer(true)} data-first={!question.danger || undefined}>
             {question.confirm}
           </Button>
         </div>
@@ -101,10 +106,10 @@ function Menu({ request }: { request: MenuRequest }) {
       closeMenu();
       return;
     }
-    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    const step = ['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    const items = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    const items = [...(ref.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])];
     const at = items.indexOf(document.activeElement as HTMLElement);
     items[(at + step + items.length) % items.length]?.focus();
   };

@@ -20,7 +20,7 @@ export function EmojiGrid({ onPick }: { onPick: (emoji: string) => void }) {
       <div className="emoji-list" ref={scroller}>
         {EMOJI.map((group) => (
           <div key={group.name}>
-            <h3>{group.name}</h3>
+            <h2>{group.name}</h2>
             <div className="emoji-items">
               {group.items.map((item) => (
                 // Clicking here must not take the cursor out of the text box.

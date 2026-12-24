@@ -36,7 +36,18 @@ interface Tray {
   preview: string | null;
   progress: number;
   file: Attachment | null;
+  /** The file once the server has it, or null when that didn't work. */
+  done: Promise<Attachment | null>;
   cancel: AbortController;
+}
+
+/** Finishes a message whose chat was left while its files were still on their way. */
+async function sendWhenReady(chatId: string, text: string, tray: Tray[], quote: Quote | null): Promise<void> {
+  const files = (await Promise.all(tray.map((item) => item.done))).filter((file) => file !== null);
+  for (const item of tray) if (item.preview) URL.revokeObjectURL(item.preview);
+  if (files.length === tray.length) sendMessage(chatId, { text: text.trim(), attachments: files, quote });
+  // The reason was already shown.
+  else setDraft(chatId, text);
 }
 
 export interface Editing {
@@ -74,8 +85,13 @@ export function Composer({ ref, chat, bots, busy, quote, onQuote, editing, onEdi
   const box = useRef<HTMLTextAreaElement>(null);
   const pictures = useRef<HTMLInputElement>(null);
   const documents = useRef<HTMLInputElement>(null);
-  const trayNow = useRef(tray);
-  trayNow.current = tray;
+  const uploading = tray.some((item) => !item.file);
+  /** What goes out as soon as its files have arrived. Any change to it takes the wish back. */
+  const [wanted, setWanted] = useState<string | null>(null);
+  const content = JSON.stringify([text, tray.map((item) => item.key)]);
+  const waiting = wanted === content && !editing;
+  const now = useRef({ tray, quote, waiting });
+  now.current = { tray, quote, waiting };
 
   // ---- The text box -------------------------------------------------------------------------
 
@@ -96,9 +112,12 @@ export function Composer({ ref, chat, bots, busy, quote, onQuote, editing, onEdi
   }, [text, editing, chat.id]);
   useEffect(
     () => () => {
+      const { tray, quote, waiting } = now.current;
       // A chat that was just deleted takes its draft with it.
-      if (useApp.getState().chats[chat.id]) setDraft(chat.id, draft.current);
-      for (const item of trayNow.current) {
+      const exists = useApp.getState().chats[chat.id] !== undefined;
+      if (exists) setDraft(chat.id, waiting ? '' : draft.current);
+      if (exists && waiting) return void sendWhenReady(chat.id, draft.current, tray, quote);
+      for (const item of tray) {
         item.cancel.abort();
         if (item.preview) URL.revokeObjectURL(item.preview);
       }
@@ -167,32 +186,38 @@ export function Composer({ ref, chat, bots, busy, quote, onQuote, editing, onEdi
   // ---- Files --------------------------------------------------------------------------------
 
   const addFiles = (files: File[]): void => {
-    const room = MAX_FILES - trayNow.current.length;
+    const room = MAX_FILES - now.current.tray.length;
     if (files.length > room) toast(`You can send up to ${MAX_FILES} files at once.`);
-    for (const file of files.slice(0, room)) void addFile(file);
+    for (const file of files.slice(0, room)) addFile(file);
     if (!isTouch()) box.current?.focus();
   };
 
-  const addFile = async (file: File): Promise<void> => {
+  const addFile = (file: File): void => {
     const key = randomId();
     const cancel = new AbortController();
     const change = (patch: Partial<Tray>): void =>
       setTray((items) => items.map((item) => (item.key === key ? { ...item, ...patch } : item)));
+    const bring = async (): Promise<Attachment | null> => {
+      try {
+        const prepared = await prepareFile(file);
+        if (cancel.signal.aborted) return null;
+        const arrived = await upload(prepared, (progress) => change({ progress }), cancel.signal);
+        change({ file: arrived, progress: 1 });
+        return arrived;
+      } catch (error) {
+        if (!cancel.signal.aborted) {
+          removeFile(key);
+          toast(errorText(error));
+        }
+        return null;
+      }
+    };
     const preview = isPicture(file) ? URL.createObjectURL(file) : null;
-    setTray((items) => [...items, { key, name: file.name, preview, progress: 0, file: null, cancel }]);
-    try {
-      const prepared = await prepareFile(file);
-      if (cancel.signal.aborted) return;
-      change({ file: await upload(prepared, (progress) => change({ progress }), cancel.signal), progress: 1 });
-    } catch (error) {
-      if (cancel.signal.aborted) return;
-      removeFile(key);
-      toast(errorText(error));
-    }
+    setTray((items) => [...items, { key, name: file.name, preview, progress: 0, file: null, done: bring(), cancel }]);
   };
 
   const removeFile = (key: string): void => {
-    const item = trayNow.current.find((other) => other.key === key);
+    const item = now.current.tray.find((other) => other.key === key);
     item?.cancel.abort();
     if (item?.preview) URL.revokeObjectURL(item.preview);
     setTray((items) => items.filter((other) => other.key !== key));
@@ -210,9 +235,8 @@ export function Composer({ ref, chat, bots, busy, quote, onQuote, editing, onEdi
 
   // ---- Sending ------------------------------------------------------------------------------
 
-  const uploading = tray.some((item) => !item.file);
   const hasContent = text.trim() !== '' || (tray.length > 0 && !editing);
-  const canSend = hasContent && !uploading && !saving;
+  const canSend = hasContent && !saving;
 
   const send = async (): Promise<void> => {
     if (!canSend) return;
@@ -224,6 +248,8 @@ export function Composer({ ref, chat, bots, busy, quote, onQuote, editing, onEdi
       setSaving(false);
       return;
     }
+    if (uploading) return setWanted(content);
+    const typing = document.activeElement === box.current;
     sendMessage(chat.id, { text: text.trim(), attachments: tray.map((item) => item.file!), quote });
     for (const item of tray) if (item.preview) URL.revokeObjectURL(item.preview);
     setTray([]);
@@ -233,8 +259,15 @@ export function Composer({ ref, chat, bots, busy, quote, onQuote, editing, onEdi
     onQuote(null);
     setEmoji(false);
     onSent();
-    box.current?.focus();
+    // A keyboard that was closed on a phone stays closed.
+    if (typing || !isTouch()) box.current?.focus();
   };
+
+  useEffect(() => {
+    if (wanted === null) return;
+    if (!waiting) setWanted(null);
+    else if (!uploading) void send();
+  });
 
   const onKeyDown = (event: KeyboardEvent): void => {
     // Enter also confirms a word in Japanese, Chinese and Korean keyboards.
@@ -373,14 +406,14 @@ export function Composer({ ref, chat, bots, busy, quote, onQuote, editing, onEdi
             <button
               type="button"
               className="send"
-              aria-label={editing ? 'Save' : 'Send'}
-              title={editing ? 'Save' : 'Send'}
+              aria-label={editing ? 'Save' : waiting ? 'Don’t send yet' : 'Send'}
+              title={editing ? 'Save' : waiting ? 'Sends when the files are ready' : 'Send'}
               disabled={!canSend}
               // Keeps the keyboard open on a phone.
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => void send()}
+              onClick={() => (waiting ? setWanted(null) : void send())}
             >
-              {uploading || saving ? <Spinner size={20} /> : <SendHorizontal size={20} fill="currentColor" aria-hidden />}
+              {waiting || saving ? <Spinner size={20} /> : <SendHorizontal size={20} fill="currentColor" aria-hidden />}
             </button>
           )}
         </div>

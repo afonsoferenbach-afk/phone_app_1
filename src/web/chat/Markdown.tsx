@@ -57,11 +57,11 @@ const components: Components = {
     return <CodeBlock language={language} code={text.replace(/\n$/, '')} />;
   },
   table: ({ children }) => (
-    <div className="table-scroll">
+    <div className="table-scroll" role="group" aria-label="Table" tabIndex={0}>
       <table>{children}</table>
     </div>
   ),
-  input: ({ checked }) => <input type="checkbox" checked={checked ?? false} readOnly tabIndex={-1} />,
+  input: ({ checked }) => <input type="checkbox" checked={checked ?? false} readOnly tabIndex={-1} aria-label={checked ? 'Done' : 'To do'} />,
 };
 
 const BASE: Plugins = [remarkGfm, remarkBreaks, lineBreaks];

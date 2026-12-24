@@ -71,7 +71,7 @@
   --badge: #21c063;
   --link: #6fcbf3;
   --danger: #fb7a8e;
-  --danger-bg: #d8405a;
+  --danger-bg: #cf3650;
   --danger-soft: #3b1c22;
   --tick: #53bdeb;
   --doodle: #ffffff;
@@ -133,6 +133,15 @@ body {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Only for screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 h1,
@@ -481,7 +490,7 @@ button.link:hover {
   transition: transform 0.12s;
 }
 
-.reactions button[aria-pressed='true'] {
+.reactions button[aria-checked='true'] {
   background: var(--active);
 }
 
@@ -687,7 +696,7 @@ button.link:hover {
   overscroll-behavior: contain;
 }
 
-.emoji-list h3 {
+.emoji-list h2 {
   padding: 8px 4px 4px;
   color: var(--text-2);
   font-size: 13px;

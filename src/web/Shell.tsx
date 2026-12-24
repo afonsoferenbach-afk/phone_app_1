@@ -87,7 +87,7 @@ export function Shell() {
       {banner}
       <div className="columns">
         {!phone && <Rail route={route} />}
-        <div className="left" inert={phone && chat !== undefined}>
+        <div className="left" role={phone && !chat ? 'main' : 'region'} aria-label="Chats and settings" inert={phone && chat !== undefined}>
           <div className="layer" inert={panel !== null}>
             <ChatsPanel />
           </div>
@@ -188,7 +188,7 @@ function Rail({ route }: { route: Route }) {
       key={place.label}
       type="button"
       className="rail-button"
-      aria-label={place.label}
+      aria-label={place === CHATS && unread ? `${place.label}, ${unread} unread` : place.label}
       title={place.label}
       aria-current={isAt(place, route.panel) ? 'page' : undefined}
       onClick={() => navigate({ panel: place.panel })}

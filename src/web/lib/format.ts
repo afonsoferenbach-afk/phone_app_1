@@ -50,6 +50,12 @@ export function formatDuration(ms: number): string {
   return minutes < 60 ? `${minutes} min ${seconds % 60} s` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
+/** Whether a text is read from right to left, like Arabic or Hebrew. The first letter outside of code decides, as in browsers. */
+export function isRightToLeft(text: string): boolean {
+  const letter = /\p{L}/u.exec(text.replace(/```[\s\S]*?(?:```|$)/g, ''))?.[0] ?? '';
+  return /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}]/u.test(letter);
+}
+
 /** 200000 → "200k", 1048576 → "1M". */
 export function formatTokens(count: number): string {
   if (count >= 950_000) return `${Number((count / 1_000_000).toFixed(1))}M`;

@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { plainPreview } from '../../shared/text.ts';
 import type { Bot, Chat, Message } from '../../shared/types.ts';
 import { Spinner } from '../components/ui.tsx';
 import { loadAround, loadNewer, loadOlder, onTarget, openThread, takeTarget } from '../lib/actions.ts';
@@ -292,10 +293,14 @@ export function MessageList({ ref, chat, thread, outgoing, bots, members, readSe
     return { rows: result, author, day };
   }, [messages, unread, bots, members, group, names, actions]);
 
+  const spoken = useFinishedAnswer(messages);
   let previous = rows.author;
   let day = rows.day;
   return (
     <div className="messages-frame">
+      <div className="sr-only" role="status">
+        {spoken}
+      </div>
       <div className="day floating-day" ref={floating} aria-hidden>
         <span />
       </div>
@@ -341,6 +346,19 @@ export function MessageList({ ref, chat, thread, outgoing, bots, members, readSe
       )}
     </div>
   );
+}
+
+/** The latest answer, for screen readers. They only get it once it's finished, because pieces of it would interrupt each other. */
+function useFinishedAnswer(messages: Message[]): string {
+  const [answer, setAnswer] = useState('');
+  const unfinished = useRef(new Set<string>());
+  useEffect(() => {
+    for (const message of messages) {
+      if (isLive(message)) unfinished.current.add(message.id);
+      else if (unfinished.current.delete(message.id)) setAnswer(`${message.authorName}: ${plainPreview(message.text, 2000) || (message.error?.message ?? '')}`);
+    }
+  }, [messages]);
+  return answer;
 }
 
 function DayLine({ day }: { day: string }) {

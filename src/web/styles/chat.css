@@ -409,13 +409,22 @@
   height: 1px;
 }
 
-.bubble:has(> .attachments + .meta),
+/* Text that runs from the right ends on the left. The time gets a line of its own below it. */
+.bubble.rtl {
+  min-width: calc(var(--meta) + 12px);
+}
+
+.bubble.rtl :is(.md, .plain) > p:last-child::after {
+  content: none;
+}
+
+.bubble.rtl,
+.bubble:has(> .attachments:not(.only-pictures) + .meta),
 .bubble:has(> .ending),
 .bubble:has(> .thinking + .meta),
 .bubble:has(> .md > :last-child:not(p)),
 .bubble:has(> .plain > :last-child:not(p)),
-.bubble:has(> .plain.big-emoji),
-.bubble:has(> :is(.md, .plain):dir(rtl)) {
+.bubble:has(> .plain.big-emoji) {
   padding-bottom: 24px;
 }
 
@@ -1039,14 +1048,6 @@
 .md .footnotes {
   color: var(--text-2);
   font-size: 0.9em;
-}
-
-.md .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 .table-scroll {

@@ -83,7 +83,7 @@ function Viewer({ file }: { file: Attachment }) {
       <div className="viewer-head">
         <span>{file.name}</span>
         <IconButton icon={Download} label="Save picture" onClick={() => void openFile(file)} />
-        <button type="button" className="viewer-close" onClick={closeDialog} autoFocus>
+        <button type="button" className="viewer-close" onClick={closeDialog} data-first>
           Close
         </button>
       </div>
